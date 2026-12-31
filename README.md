@@ -1,73 +1,41 @@
 # How To Code
 
-A compact coding skill plus a deeper software-engineering handbook.
+[How To Code](SKILL.md) is a skill for software design, implementation, and code review.
 
-## What this repo is
+## Install in Claude Code
 
-This repo has two layers:
+Run this in a POSIX shell at the repository root. The symlink keeps the skill and its [handbook](swe-principles/README.md) together.
 
-- `SKILL.md` — the small, agent-facing skill
-- `swe-principles/` — the deeper handbook behind it
-
-The idea is simple: keep the skill compact, and put the heavier material in markdown references.
-
-## Repository structure
-
-### `SKILL.md`
-The main skill file. It holds the core taste, a little top-level guidance, and routing into the handbook. It should stay short.
-
-### `swe-principles/README.md`
-The handbook index. Start here if you want the map of the deeper material.
-
-### `swe-principles/fields/`
-General software-engineering guides. These are the default docs for architecture, guarantees, testing, version control, observability, security, docs, agent workflow discipline, safety-critical systems, and product delivery.
-
-### `swe-principles/checklists/`
-Short handoff gates for implementation, review, and release readiness.
-
-### `swe-principles/stacks/`
-Stack-specific overlays. Use these only when the stack is a close match.
-
-### `swe-principles/PROVENANCE.md`
-Explains where the material came from and which parts are copied versus synthesized.
-
-## How to use it
-
-Start with `SKILL.md`.
-
-Then:
-
-- stay in the local repo’s code and docs for narrow tasks
-- read `swe-principles/` only when you need deeper guidance
-- use general `fields/` by default
-- add `stacks/` overlays only for close stack matches
-- use `checklists/` before handoff when the change is meaningful
-
-## How to add on top of it
-
-Keep the shape of the repo intact:
-
-- add general ideas to `swe-principles/fields/`
-- keep source-specific ideas generalized and route them only where their stricter posture fits
-- add handoff gates to `swe-principles/checklists/`
-- add close-match stack overlays to `swe-principles/stacks/`
-- update `SKILL.md` only with light routing, not big doctrine dumps
-- update `PROVENANCE.md` when a new major source influences the repo
-
-If you add an exact copied reference stack, keep it exact and separate from the synthesized handbook material.
-
-## Install as a skill
-
-Best approach: symlink this repo into a loaded skills directory, then reload the agent.
-
-Example:
-
-```bash
-ln -s /Users/sticky/Documents/Projects/general_tools_strats/how-to-code ~/.claude/skills/how-to-code
+```sh
+(
+	skills="${HOME:?}/.claude/skills"
+	dest="$skills/how-to-code"
+	if [ ! -f SKILL.md ] || [ ! -f swe-principles/README.md ]; then
+		printf 'Run this from the How To Code repository root.\n' >&2
+		exit 1
+	fi
+	if [ -e "$dest" ] || [ -L "$dest" ]; then
+		printf '%s already exists. Nothing changed.\n' "$dest"
+	else
+		mkdir -p "$skills" && ln -s "$PWD" "$dest"
+	fi
+)
 ```
 
-Then run `/reload` or restart the agent.
+Keep the checkout in place. Moving it breaks the link.
 
-## Maintainer rule
+## Review a change
 
-Keep `SKILL.md` compact, keep `swe-principles/` as the deep layer, and keep exact copied stacks exact.
+Restart Claude Code in your project. For a change to a CSV importer, try this prompt:
+
+> Use how-to-code to review my diff. If row 50 fails, which rows stay in the database? Show me a test that catches duplicate rows on retry.
+
+## Use the handbook
+
+For small changes, follow your project's code and docs. For more detail, start with the [field guides](swe-principles/fields/). Use a [stack guide](swe-principles/stacks/) only if it matches your project.
+
+Before handoff, use the [checklist](swe-principles/checklists/) for implementation, review, or release.
+
+## Extend the handbook
+
+Keep `SKILL.md` short. Put detailed guidance in the handbook. Credit new sources in [PROVENANCE.md](swe-principles/PROVENANCE.md). Leave the [Effect and TanStack baseline](swe-principles/stacks/effect-tanstack-baseline/) unchanged.
